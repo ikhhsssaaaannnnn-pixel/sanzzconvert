@@ -1,0 +1,21 @@
+name: Build APK
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q sanzz_mod_converter.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: bash sanzz_mod_converter/tool/setup.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sanzz-mod-converter-apk
+          path: sanzz_mod_converter/build/app/outputs/flutter-apk/app-release.apk
