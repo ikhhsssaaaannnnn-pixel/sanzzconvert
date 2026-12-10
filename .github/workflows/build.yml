@@ -14,6 +14,26 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - name: Fix compileSdk
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/sanzz.gradle <<'EOF'
+          allprojects {
+              afterEvaluate { p ->
+                  def ext = p.extensions.findByName('android')
+                  if (ext == null) return
+                  try {
+                      def cur = 0
+                      try { cur = ext.compileSdk as int } catch (Throwable t) {
+                          cur = ext.compileSdkVersion.toString().replaceAll('[^0-9]', '') as int
+                      }
+                      if (cur < 36) {
+                          try { ext.compileSdk = 36 } catch (Throwable t) { ext.compileSdkVersion(36) }
+                      }
+                  } catch (Throwable t) { }
+              }
+          }
+          EOF
       - run: bash sanzz_mod_converter/tool/setup.sh
       - uses: actions/upload-artifact@v4
         with:
